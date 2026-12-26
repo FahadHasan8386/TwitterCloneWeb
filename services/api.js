@@ -106,7 +106,9 @@ export function toUser(dto) {
     username: dto.username,
     email: dto.email,
     bio: dto.bio ?? "",
-    avatar: dto.avatarUrl ?? null, // -> initials
+    avatar: dto.avatarUrl ?? "", // "" -> initials
+    roles: dto.roles ?? [],
+    permissions: dto.permissions ?? [],
   };
 }
 
