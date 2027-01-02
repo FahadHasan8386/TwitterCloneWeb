@@ -2,17 +2,17 @@
 
 import Link from "next/link";
 import { useAuth } from "@/components/auth/AuthProvider";
-import { useTweets } from "@/hooks/useTweets";
+import { useUserTweets } from "@/hooks/useUserTweets";
 import UserAvatar from "./UserAvatar";
 import Tweet from "@/components/tweet/Tweet";
+import FeedError from "@/components/tweet/FeedError";
 import styles from "./Profile.module.css";
 
 export default function ProfileView() {
   const { user } = useAuth();
-  const { tweets, toggleLike, deleteTweet } = useTweets();
+  const { tweets, loading, error, retry } = useUserTweets(user.id);
+  const loaded = !loading && !error;
 
-  const myTweets = tweets.filter((t) => t.isMine);
-  const likesReceived = myTweets.reduce((sum, t) => sum + t.likes, 0);
   const joined = new Date(user.createdAt).toLocaleDateString("en-US", {
     month: "long",
     year: "numeric",
@@ -38,24 +38,26 @@ export default function ProfileView() {
 
         <div className={styles.stats}>
           <span>
-            <strong>{myTweets.length}</strong> Tweets
-          </span>
-          <span>
-            <strong>{likesReceived}</strong> Likes received
+            <strong>{loaded ? tweets.length : "–"}</strong> Tweets
           </span>
         </div>
       </section>
 
       <h2 className={styles.sectionTitle}>Your tweets</h2>
-      {myTweets.length === 0 ? (
+      {loading && (
+        <p className={styles.empty} role="status">
+          Loading tweets...
+        </p>
+      )}
+      {error && <FeedError message={error} onRetry={retry} />}
+      {loaded && tweets.length === 0 && (
         <p className={styles.empty}>
           You haven&apos;t tweeted yet. <Link href="/home">Write your first one ✍️</Link>
         </p>
-      ) : (
-        myTweets.map((tweet) => (
-          <Tweet key={tweet.id} tweet={tweet} onLike={toggleLike} onDelete={deleteTweet} />
-        ))
       )}
+      {tweets.map((tweet) => (
+        <Tweet key={tweet.id} tweet={tweet} />
+      ))}
     </>
   );
 }

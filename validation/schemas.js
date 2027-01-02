@@ -72,6 +72,15 @@ export const profileSchema = z.object({
 });
 
 
+// Must match Tweet.MaxContentLength in the API.
+export const TWEET_MAX = 200;
+
+export const tweetSchema = z
+  .string()
+  .trim()
+  .min(1, "Write something first.")
+  .max(TWEET_MAX, `Tweets can be at most ${TWEET_MAX} characters.`);
+
 export const passwordSchema = z
   .object({
     currentPassword: z.string().min(1, "Current password is required."),
