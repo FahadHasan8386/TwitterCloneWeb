@@ -56,3 +56,33 @@
   color: var(--app-muted);
   padding: 40px 0;
 }
+
+/* API error + "Try again", and the "Load more" button */
+.errorBox {
+  text-align: center;
+  padding: 20px 0;
+  color: var(--like);
+}
+
+.feedBtn {
+  display: block;
+  margin: 20px auto;
+  padding: 8px 20px;
+  border: 1px solid var(--app-line);
+  border-radius: 999px;
+  background: none;
+  color: var(--app-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.feedBtn:hover:not(:disabled) {
+  background-color: var(--app-hover);
+}
+
+.feedBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

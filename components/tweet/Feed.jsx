@@ -1,24 +1,21 @@
 "use client";
 
-// Main section of /home. The tweet list + add/like/delete now live in the
-// useTweets() hook (shared with /profile); Feed only handles search + layout.
-import { useState, useEffect, useMemo } from "react";
-import { useTweets } from "@/hooks/useTweets";
+// Main section of /home. Loading and posting live in the useFeed() hook;
+// Feed only handles search + layout.
+import { useState, useMemo } from "react";
+import { useFeed } from "@/hooks/useFeed";
 import NewTweet from "./NewTweet";
 import Tweet from "./Tweet";
+import FeedError from "./FeedError";
 import ConnectionStatus from "./ConnectionStatus";
 import UserToolbar from "@/components/user/UserToolbar";
 import styles from "./Feed.module.css";
 
 export default function Feed() {
-  const { tweets, addTweet, toggleLike, deleteTweet } = useTweets();
+  const { tweets, hasMore, loading, error, loadMore, retry, addTweet } = useFeed();
   const [search, setSearch] = useState("");
 
-  // keep the tab title in sync with the number of tweets
-  useEffect(() => {
-    document.title = `Home (${tweets.length}) / Tweetly`;
-  }, [tweets]);
-
+  // only searches the tweets loaded so far
   const visibleTweets = useMemo(() => {
     const query = search.trim().toLowerCase();
     if (query === "") return tweets;
@@ -40,29 +37,37 @@ export default function Feed() {
 
       <input
         className={styles.searchInput}
-        placeholder="🔍 Search tweets"
-        aria-label="Search tweets"
+        placeholder="🔍 Search loaded tweets"
+        aria-label="Search loaded tweets"
         value={search}
         onChange={(e) => setSearch(e.target.value)}
       />
 
       <NewTweet onAdd={addTweet} />
 
-      {tweets.length === 0 && <p className={styles.emptyFeed}>No tweets yet. Write one! ✍️</p>}
+      {tweets.length === 0 && !loading && !error && <p className={styles.emptyFeed}>No tweets yet. Write one! ✍️</p>}
 
       {tweets.length > 0 && visibleTweets.length === 0 && (
         <p className={styles.emptyFeed}>No tweets match &quot;{search}&quot; 🤷</p>
       )}
 
-      {visibleTweets.map((tweet, index) => (
-        <Tweet
-          key={tweet.id}
-          tweet={tweet}
-          onLike={toggleLike}
-          onDelete={deleteTweet}
-          eager={index === 0} // first tweet is visible right away - don't lazy-load its image
-        />
+      {visibleTweets.map((tweet) => (
+        <Tweet key={tweet.id} tweet={tweet} />
       ))}
+
+      {loading && tweets.length === 0 && (
+        <p className={styles.emptyFeed} role="status">
+          Loading tweets...
+        </p>
+      )}
+
+      {error && <FeedError message={error} onRetry={retry} />}
+
+      {hasMore && !error && (
+        <button type="button" className={styles.feedBtn} onClick={loadMore} disabled={loading}>
+          {loading ? "Loading..." : "Load more"}
+        </button>
+      )}
     </>
   );
 }

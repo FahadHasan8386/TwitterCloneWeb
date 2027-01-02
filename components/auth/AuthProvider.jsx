@@ -54,7 +54,7 @@ export function AuthProvider({ children }) {
     try {
       const res = await api("/api/auth/login", { method: "POST", body: { email, password } });
       const nextUser = toUser(res.userDto);
-      setAuth({ accessToken: res.accessToken, expiryAt: res.expiryAt, user: nextUser });
+      setAuth({ accessToken: res.accessToken, expiryAt: res.expiresAt, user: nextUser });
       setUser(nextUser);
       return {};
     } catch (err) {
@@ -69,17 +69,17 @@ export function AuthProvider({ children }) {
   }
 
   async function updateProfile({ firstName, lastName, username, bio, avatar }) {
-  try {
-    const dto = await api("/api/users/me", {
-      method: "PUT",
-      body: { firstName, lastName, username, bio, avatarUrl: avatar },
-    });
-    saveUser(toUser(dto)); // refreshes the toolbar, the sidebar, and every other reader
-    return {};
-  } catch (err) {
-    return toFormError(err);
+    try {
+      const dto = await api("/api/users/me", {
+        method: "PUT",
+        body: { firstName, lastName, username, bio, avatarUrl: avatar },
+      });
+      saveUser(toUser(dto)); // refreshes the toolbar, the sidebar, and every other reader
+      return {};
+    } catch (err) {
+      return toFormError(err);
+    }
   }
-
 
   async function changePassword({ currentPassword, newPassword }) {
     try {

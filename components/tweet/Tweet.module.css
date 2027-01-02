@@ -86,57 +86,19 @@
   font-weight: bold;
 }
 
-.handle {
+.handle,
+.time {
   color: var(--app-muted);
+}
+
+.postError {
+  margin: 6px 0 0 55px;
+  color: var(--like);
+  font-size: 14px;
 }
 
 .tweetText {
   margin-top: 4px;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
-}
-
-.tweetImage {
-  display: block;
-  width: 100%;
-  height: auto;
-  margin-top: 10px;
-}
-
-.tweetActions {
-  display: flex;
-  align-items: center;
-  gap: 30px;
-  margin-top: 10px;
-  color: var(--app-muted);
-  font-size: 14px;
-}
-
-/* action buttons look like plain text, like the <span>s in class 28 */
-.tweetActions button {
-  background: none;
-  border: none;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-  user-select: none;
-}
-
-.tweetActions .liked {
-  color: var(--like);
-  font-weight: bold;
-}
-
-.tweetActions .retweeted {
-  color: var(--retweet);
-  font-weight: bold;
-}
-
-.tweetActions .deleteBtn {
-  margin-left: auto;
-  opacity: 0.5;
-}
-
-.tweetActions .deleteBtn:hover {
-  opacity: 1;
 }
